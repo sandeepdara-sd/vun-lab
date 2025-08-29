@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VulnLab - Security Testing Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0c0c0c, #1a1a1a);
+            color: #00ff00;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 1rem;
+            border-bottom: 2px solid #00ff00;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px #00ff00;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00, 0 0 30px #00ff00; }
+            to { text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff00, 0 0 15px #00ff00; }
+        }
+        
+        .warning {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            color: #ff6666;
+            padding: 1rem;
+            margin: 1rem;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .lab-section {
+            background: rgba(0, 255, 0, 0.05);
+            border: 1px solid #00ff00;
+            margin: 2rem 0;
+            padding: 2rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .lab-section:hover {
+            background: rgba(0, 255, 0, 0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+        
+        .lab-title {
+            color: #00ff00;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 0.5rem;
+        }
+        
+        .form-group {
+            margin: 1rem 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #00ff00;
+        }
+        
+        input, textarea, select {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 0.5rem;
+            width: 100%;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+        
+        button {
+            background: rgba(0, 255, 0, 0.2);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+        }
+        
+        button:hover {
+            background: rgba(0, 255, 0, 0.4);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.6);
+        }
+        
+        .results {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #666;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 5px;
+            min-height: 100px;
+            white-space: pre-wrap;
+        }
+        
+        .vulnerable {
+            color: #ff6666;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+        }
+        
+        .comments-section {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 5px;
+            border: 1px solid #333;
+        }
+        
+        .comment {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border-radius: 3px;
+            border-left: 3px solid #00ff00;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔓 VulnLab 🔓</h1>
+        <p>Vulnerable Web Application for Security Testing</p>
+    </div>
+    
+    <div class="warning">
+        ⚠️ WARNING: This application contains intentional security vulnerabilities for educational purposes only. 
+        DO NOT deploy on production servers or networks accessible from the internet! ⚠️
+    </div>
+    
+    <div class="container">
+        <div class="grid">
+            <!-- XSS Testing Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">🚨 XSS (Cross-Site Scripting) Lab</h2>
+                <p>Test various XSS payloads in the fields below:</p>
+                
+                <div class="form-group">
+                    <label>Reflected XSS Test:</label>
+                    <input type="text" id="xss-input" placeholder="Enter your payload here...">
+                    <button onclick="testReflectedXSS()">Execute Reflected XSS</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>Stored XSS Test (Comments):</label>
+                    <textarea id="comment-input" placeholder="Leave a comment (XSS payloads will be stored)..." rows="3"></textarea>
+                    <button onclick="addComment()">Post Comment</button>
+                </div>
+                
+                <div class="results" id="xss-results">Results will appear here...</div>
+                
+                <div class="comments-section">
+                    <h3>User Comments:</h3>
+                    <div id="comments-display"></div>
+                </div>
+            </div>
+            
+            <!-- SQL Injection Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">💉 SQL Injection Lab</h2>
+                <p>Test SQL injection payloads:</p>
+                
+                <div class="form-group">
+                    <label>Username:</label>
+                    <input type="text" id="sql-username" placeholder="admin' OR '1'='1' --">
+                </div>
+                
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" id="sql-password" placeholder="password">
+                </div>
+                
+                <button onclick="testSQLInjection()">Login (Test SQL Injection)</button>
+                
+                <div class="form-group" style="margin-top: 2rem;">
+                    <label>User Search (Union-based SQLi):</label>
+                    <input type="text" id="search-input" placeholder="1' UNION SELECT username,password FROM users--">
+                    <button onclick="searchUsers()">Search Users</button>
+                </div>
+                
+                <div class="results" id="sql-results">SQL query results will appear here...</div>
+            </div>
+            
+            <!-- Command Injection Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">⚡ Command Injection Lab</h2>
+                <p>Test command injection payloads:</p>
+                
+                <div class="form-group">
+                    <label>Ping Target:</label>
+                    <input type="text" id="ping-input" placeholder="127.0.0.1; ls -la">
+                    <button onclick="executePing()">Execute Ping</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>File Operation:</label>
+                    <input type="text" id="file-input" placeholder="test.txt; cat /etc/passwd">
+                    <button onclick="executeFileOp()">Read File</button>
+                </div>
+                
+                <div class="results" id="cmd-results">Command execution results will appear here...</div>
+            </div>
+            
+            <!-- File Upload Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">📁 File Upload Vulnerabilities</h2>
+                <p>Test malicious file uploads:</p>
+                
+                <div class="form-group">
+                    <label>Upload File:</label>
+                    <input type="file" id="file-upload" accept="*">
+                    <button onclick="uploadFile()">Upload</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>File URL/Path:</label>
+                    <input type="text" id="file-path" placeholder="../../../etc/passwd">
+                    <button onclick="accessFile()">Access File (Path Traversal)</button>
+                </div>
+                
+                <div class="results" id="file-results">File operation results will appear here...</div>
+            </div>
+            
+            <!-- CSRF Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">🎯 CSRF (Cross-Site Request Forgery) Lab</h2>
+                <p>Test CSRF attacks:</p>
+                
+                <div class="form-group">
+                    <label>Transfer Amount:</label>
+                    <input type="number" id="transfer-amount" placeholder="1000">
+                </div>
+                
+                <div class="form-group">
+                    <label>To Account:</label>
+                    <input type="text" id="transfer-account" placeholder="attacker@evil.com">
+                </div>
+                
+                <button onclick="transferMoney()">Transfer Money (No CSRF Protection)</button>
+                
+                <div class="results" id="csrf-results">Transfer results will appear here...</div>
+            </div>
+            
+            <!-- Authentication Bypass Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">🔐 Authentication Bypass Lab</h2>
+                <p>Test weak authentication mechanisms:</p>
+                
+                <div class="form-group">
+                    <label>Admin Access Code:</label>
+                    <input type="text" id="admin-code" placeholder="Try: admin123, 12345, or SQL injection">
+                    <button onclick="checkAdminAccess()">Check Access</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>Session Token:</label>
+                    <input type="text" id="session-token" placeholder="Try predictable tokens like: user1, admin, 123">
+                    <button onclick="validateSession()">Validate Session</button>
+                </div>
+                
+                <div class="results" id="auth-results">Authentication results will appear here...</div>
+            </div>
+            
+            <!-- LDAP Injection Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">🌐 LDAP Injection Lab</h2>
+                <p>Test LDAP injection vulnerabilities:</p>
+                
+                <div class="form-group">
+                    <label>Employee Search:</label>
+                    <input type="text" id="ldap-search" placeholder="john*)(objectClass=*">
+                    <button onclick="searchEmployee()">Search Directory</button>
+                </div>
+                
+                <div class="results" id="ldap-results">LDAP search results will appear here...</div>
+            </div>
+            
+            <!-- XML External Entity (XXE) Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">📄 XXE (XML External Entity) Lab</h2>
+                <p>Test XXE injection attacks:</p>
+                
+                <div class="form-group">
+                    <label>XML Data:</label>
+                    <textarea id="xml-input" rows="6" placeholder='<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>
+<user><name>&xxe;</name></user>'></textarea>
+                    <button onclick="processXML()">Process XML</button>
+                </div>
+                
+                <div class="results" id="xxe-results">XML processing results will appear here...</div>
+            </div>
+            
+            <!-- Server-Side Request Forgery (SSRF) Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">🌍 SSRF Lab</h2>
+                <p>Test Server-Side Request Forgery:</p>
+                
+                <div class="form-group">
+                    <label>URL to Fetch:</label>
+                    <input type="text" id="ssrf-url" placeholder="http://localhost:8080/admin or file:///etc/passwd">
+                    <button onclick="fetchURL()">Fetch Content</button>
+                </div>
+                
+                <div class="results" id="ssrf-results">SSRF results will appear here...</div>
+            </div>
+            
+            <!-- NoSQL Injection Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">🍃 NoSQL Injection Lab</h2>
+                <p>Test MongoDB injection vulnerabilities:</p>
+                
+                <div class="form-group">
+                    <label>User Query (JSON):</label>
+                    <input type="text" id="nosql-query" placeholder='{"$ne": null} or {"$regex": ".*"}'>
+                    <button onclick="queryNoSQL()">Execute Query</button>
+                </div>
+                
+                <div class="results" id="nosql-results">NoSQL query results will appear here...</div>
+            </div>
+            
+            <!-- Insecure Deserialization Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">📦 Insecure Deserialization Lab</h2>
+                <p>Test deserialization vulnerabilities:</p>
+                
+                <div class="form-group">
+                    <label>Serialized Object:</label>
+                    <textarea id="serial-object" rows="3" placeholder="O:4:&quot;User&quot;:2:{s:4:&quot;name&quot;;s:5:&quot;admin&quot;;s:4:&quot;role&quot;;s:5:&quot;admin&quot;;}"></textarea>
+                    <button onclick="deserializeObject()">Deserialize</button>
+                </div>
+                
+                <div class="results" id="deserial-results">Deserialization results will appear here...</div>
+            </div>
+            
+            <!-- HTTP Request Smuggling Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">📡 HTTP Request Smuggling Lab</h2>
+                <p>Test HTTP request smuggling:</p>
+                
+                <div class="form-group">
+                    <label>HTTP Headers:</label>
+                    <textarea id="smuggling-headers" rows="4" placeholder="Content-Length: 0&#10;Transfer-Encoding: chunked&#10;&#10;1&#10;A&#10;0&#10;&#10;GET /admin HTTP/1.1"></textarea>
+                    <button onclick="testSmuggling()">Send Request</button>
+                </div>
+                
+                <div class="results" id="smuggling-results">Request smuggling results will appear here...</div>
+            </div>
+            
+            <!-- Business Logic Flaws Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">💰 Business Logic Flaws Lab</h2>
+                <p>Test business logic vulnerabilities:</p>
+                
+                <div class="form-group">
+                    <label>Purchase Quantity:</label>
+                    <input type="number" id="purchase-qty" value="1" min="-100" max="1000">
+                    <label>Item Price: $10.00</label>
+                    <button onclick="makePurchase()">Purchase Item</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>Coupon Code:</label>
+                    <input type="text" id="coupon-code" placeholder="SAVE20">
+                    <button onclick="applyCoupon()">Apply Multiple Times</button>
+                </div>
+                
+                <div class="results" id="logic-results">Current Balance: $1000</div>
+            </div>
+            
+            <!-- Race Condition Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">🏃 Race Condition Lab</h2>
+                <p>Test race condition vulnerabilities:</p>
+                
+                <div class="form-group">
+                    <label>Withdrawal Amount:</label>
+                    <input type="number" id="withdraw-amount" value="100">
+                    <button onclick="simulateRaceCondition()">Rapid Withdrawal (10x)</button>
+                </div>
+                
+                <div class="results" id="race-results">Account Balance: $500</div>
+            </div>
+            
+            <!-- Information Disclosure Lab -->
+            <div class="lab-section">
+                <h2 class="lab-title">🔍 Information Disclosure Lab</h2>
+                <p>Test information disclosure vulnerabilities:</p>
+                
+                <div class="form-group">
+                    <button onclick="viewSource()">View Source Code</button>
+                    <button onclick="accessLogs()">Access Error Logs</button>
+                    <button onclick="viewComments()">HTML Comments</button>
+                    <button onclick="viewMetadata()">File Metadata</button>
+                </div>
+                
+                <div class="results" id="disclosure-results">Information disclosure results will appear here...</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Global variables for simulation
+        let comments = [];
+        let currentUser = null;
+        let balance = 5000;
+        let userBalance = 1000;
+        let accountBalance = 500;
+        let couponUsed = false;
+        
+        // Fake user database
+        const users = [
+            {username: 'admin', password: 'admin123', role: 'admin'},
+            {username: 'user1', password: 'password', role: 'user'},
+            {username: 'guest', password: 'guest', role: 'guest'}
+        ];
+        
+        // XSS Functions
+        function testReflectedXSS() {
+            const input = document.getElementById('xss-input').value;
+            const results = document.getElementById('xss-results');
+            
+            // Intentionally vulnerable - directly inserting user input
+            results.innerHTML = `<span class="vulnerable">Reflected XSS Result:</span><br>
+                                Hello ${input}! Your input was: ${input}`;
+        }
+        
+        function addComment() {
+            const comment = document.getElementById('comment-input').value;
+            const display = document.getElementById('comments-display');
+            
+            // Store comment (vulnerable to stored XSS)
+            comments.push(comment);
+            
+            // Display all comments without sanitization
+            display.innerHTML = '';
+            comments.forEach((c, index) => {
+                display.innerHTML += `<div class="comment">Comment #${index + 1}: ${c}</div>`;
+            });
+            
+            document.getElementById('comment-input').value = '';
+        }
+        
+        // SQL Injection Functions
+        function testSQLInjection() {
+            const username = document.getElementById('sql-username').value;
+            const password = document.getElementById('sql-password').value;
+            const results = document.getElementById('sql-results');
+            
+            // Simulate vulnerable SQL query
+            const query = `SELECT * FROM users WHERE username='${username}' AND password='${password}'`;
+            
+            results.innerHTML = `<span class="vulnerable">Vulnerable SQL Query:</span><br>
+                                ${query}<br><br>`;
+            
+            // Simulate SQL injection success
+            if (username.includes("'") || username.includes("OR") || username.includes("--")) {
+                results.innerHTML += `<span style="color: #ff6666;">🚨 SQL Injection Successful!</span><br>
+                                     Access Granted! Retrieved user data:<br>
+                                     admin:admin123:administrator<br>
+                                     user1:password:user<br>
+                                     guest:guest:guest`;
+            } else {
+                // Check normal login
+                const user = users.find(u => u.username === username && u.password === password);
+                if (user) {
+                    results.innerHTML += `Login successful for ${user.username} (${user.role})`;
+                } else {
+                    results.innerHTML += `Login failed. Invalid credentials.`;
+                }
+            }
+        }
+        
+        function searchUsers() {
+            const searchTerm = document.getElementById('search-input').value;
+            const results = document.getElementById('sql-results');
+            
+            const query = `SELECT username FROM users WHERE id='${searchTerm}'`;
+            
+            results.innerHTML = `<span class="vulnerable">Vulnerable Search Query:</span><br>
+                                ${query}<br><br>`;
+            
+            // Simulate UNION-based SQLi
+            if (searchTerm.includes("UNION")) {
+                results.innerHTML += `<span style="color: #ff6666;">🚨 UNION SQL Injection Successful!</span><br>
+                                     Extracted data from users table:<br>
+                                     username | password<br>
+                                     ---------|----------<br>
+                                     admin    | admin123<br>
+                                     user1    | password<br>
+                                     guest    | guest`;
+            } else {
+                results.innerHTML += `No users found matching: ${searchTerm}`;
+            }
+        }
+        
+        // Command Injection Functions
+        function executePing() {
+            const target = document.getElementById('ping-input').value;
+            const results = document.getElementById('cmd-results');
+            
+            const command = `ping -c 4 ${target}`;
+            
+            results.innerHTML = `<span class="vulnerable">Executing Command:</span><br>
+                                ${command}<br><br>`;
+            
+            if (target.includes(";") || target.includes("|") || target.includes("&")) {
+                results.innerHTML += `<span style="color: #ff6666;">🚨 Command Injection Detected!</span><br>
+                                     Simulated command execution results:<br>
+                                     PING 127.0.0.1: 56 data bytes<br>
+                                     --- Additional injected command output ---<br>
+                                     total 48<br>
+                                     drwxr-xr-x  8 user staff  256 Dec 1 10:30 .<br>
+                                     -rw-r--r--  1 user staff 1024 Dec 1 10:30 sensitive_data.txt<br>
+                                     -rwxr-xr-x  1 user staff 2048 Dec 1 10:30 backdoor.sh`;
+            } else {
+                results.innerHTML += `PING ${target}: 56 data bytes<br>
+                                     64 bytes from ${target}: icmp_seq=1 ttl=64 time=0.123 ms<br>
+                                     64 bytes from ${target}: icmp_seq=2 ttl=64 time=0.145 ms`;
+            }
+        }
+        
+        function executeFileOp() {
+            const filename = document.getElementById('file-input').value;
+            const results = document.getElementById('cmd-results');
+            
+            const command = `cat ${filename}`;
+            
+            results.innerHTML = `<span class="vulnerable">Executing Command:</span><br>
+                                ${command}<br><br>`;
+            
+            if (filename.includes("passwd") || filename.includes("..")) {
+                results.innerHTML += `<span style="color: #ff6666;">🚨 Path Traversal/Command Injection!</span><br>
+                                     root:x:0:0:root:/root:/bin/bash<br>
+                                     daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin<br>
+                                     bin:x:2:2:bin:/bin:/usr/sbin/nologin<br>
+                                     sys:x:3:3:sys:/dev:/usr/sbin/nologin<br>
+                                     admin:x:1000:1000:Admin User:/home/admin:/bin/bash`;
+            } else {
+                results.innerHTML += `File content of ${filename}:<br>This is a test file.`;
+            }
+        }
+        
+        // File Upload Functions
+        function uploadFile() {
+            const fileInput = document.getElementById('file-upload');
+            const results = document.getElementById('file-results');
+            
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                
+                results.innerHTML = `<span class="vulnerable">File Upload Vulnerability:</span><br>
+                                    File: ${file.name}<br>
+                                    Size: ${file.size} bytes<br>
+                                    Type: ${file.type}<br><br>`;
+                
+                // Simulate vulnerable file upload
+                if (file.name.includes('.php') || file.name.includes('.jsp') || file.name.includes('.asp')) {
+                    results.innerHTML += `<span style="color: #ff6666;">🚨 Malicious File Upload Detected!</span><br>
+                                         File uploaded to: /uploads/${file.name}<br>
+                                         ⚠️ Web shell potentially executable at: /uploads/${file.name}`;
+                } else {
+                    results.innerHTML += `File uploaded successfully to: /uploads/${file.name}`;
+                }
+            } else {
+                results.innerHTML = 'Please select a file to upload.';
+            }
+        }
+        
+        function accessFile() {
+            const path = document.getElementById('file-path').value;
+            const results = document.getElementById('file-results');
+            
+            results.innerHTML = `<span class="vulnerable">File Access Request:</span><br>
+                                Attempting to access: ${path}<br><br>`;
+            
+            if (path.includes('..') || path.includes('/etc/')) {
+                results.innerHTML += `<span style="color: #ff6666;">🚨 Path Traversal Attack Successful!</span><br>
+                                     File contents:<br>
+                                     root:x:0:0:root:/root:/bin/bash<br>
+                                     daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin<br>
+                                     www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin<br>
+                                     mysql:x:108:114:MySQL Server,,,:/nonexistent:/bin/false`;
+            } else {
+                results.innerHTML += `Access denied or file not found: ${path}`;
+            }
+        }
+        
+        // CSRF Functions
+        function transferMoney() {
+            const amount = document.getElementById('transfer-amount').value;
+            const account = document.getElementById('transfer-account').value;
+            const results = document.getElementById('csrf-results');
+            
+            balance -= parseInt(amount) || 0;
+            
+            results.innerHTML = `<span class="vulnerable">CSRF Vulnerability Exploited!</span><br>
+                                Transfer Details:<br>
+                                Amount: $${amount}<br>
+                                To: ${account}<br>
+                                Remaining Balance: $${balance}<br><br>
+                                <span style="color: #ff6666;">🚨 No CSRF token validation!</span><br>
+                                This request could have been forged from any website.`;
+        }
+        
+        // Authentication Bypass Functions
+        function checkAdminAccess() {
+            const code = document.getElementById('admin-code').value;
+            const results = document.getElementById('auth-results');
+            
+            // Simulate weak authentication
+            const weakCodes = ['admin123', '12345', 'password', '000000'];
+            
+            results.innerHTML = `<span class="vulnerable">Authentication Check:</span><br>
+                                Checking code: ${code}<br><br>`;
+            
+            if (weakCodes.includes(code) || code.includes("'") || code.includes("OR")) {
+                results.innerHTML += `<span style="color: #ff6666;">🚨 Authentication Bypassed!</span><br>
+                                     Admin access granted!<br>
+                                     Welcome to admin panel.<br>
+                                     Available actions: View users, Delete database, System access`;
+            } else {
+                results.innerHTML += `Access denied. Invalid admin code.`;
+            }
+        }
+        
+        function validateSession() {
+            const token = document.getElementById('session-token').value;
+            const results = document.getElementById('auth-results');
+            
+            // Simulate predictable session tokens
+            const validTokens = ['user1', 'admin', '123', 'session123', 'abc123'];
+            
+            results.innerHTML = `<span class="vulnerable">Session Validation:</span><br>
+                                Token: ${token}<br><br>`;
+            
+            if (validTokens.includes(token)) {
+                results.innerHTML += `<span style="color: #ff6666;">🚨 Session Hijacking Successful!</span><br>
+                                     Predictable session token accepted!<br>
+                                     User authenticated as: ${token === 'admin' ? 'Administrator' : 'Regular User'}`;
+            } else {
+                results.innerHTML += `Invalid session token.`;
+            }
+        }
+        
+        // LDAP Injection Functions
+        function searchEmployee() {
+            const searchTerm = document.getElementById('ldap-search').value;
+            const results = document.getElementById('ldap-results');
+            
+            const ldapQuery = `(cn=${searchTerm})`;
+            
+            results.innerHTML = `<span class="vulnerable">LDAP Query:</span><br>
+                                ${ldapQuery}<br><br>`;
+            
+            if (searchTerm.includes('*') || searchTerm.includes(')') || searchTerm.includes('objectClass')) {
+                results.innerHTML += `<span style="color: #ff6666;">🚨 LDAP Injection Successful!</span><br>
+                                     Retrieved directory entries:<br>
+                                     cn=john smith,ou=users,dc=company,dc=com<br>
+                                     cn=admin,ou=admins,dc=company,dc=com<br>
+                                     cn=service account,ou=services,dc=company,dc=com<br>
+                                     Password: {SSHA}AbCdEf1234567890...`;
+            } else {
+                results.innerHTML += `Employee found: ${searchTerm}<br>Department: IT<br>Email: ${searchTerm}@company.com`;
+            }
+        }
+        
+        // XXE Functions
+        function processXML() {
+            const xmlInput = document.getElementById('xml-input').value;
+            const results = document.getElementById('xxe-results');
+            
+            results.innerHTML = `<span class="vulnerable">Processing XML:</span><br>
+                                ${xmlInput.substring(0, 100)}...<br><br>`;
+            
+            if (xmlInput.includes('<!ENTITY') || xmlInput.includes('SYSTEM') || xmlInput.includes('file://')) {
+                results.innerHTML += `<span style="color: #ff6666;">🚨 XXE Attack Detected!</span><br>
+                                     External entity processed:<br>
+                                     root:x:0:0:root:/root:/bin/bash<br>
+                                     daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin<br>
+                                     mail:x:8:12:mail:/var/mail:/usr/sbin/nologin<br>
+                                     www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin`;
+            } else {
+                results.innerHTML += `XML processed successfully. User data extracted.`;
+            }
+        }
+        
+        // SSRF Functions
+        function fetchURL() {
+            const url = document.getElementById('ssrf-url').value;
+            const results = document.getElementById('ssrf-results');
+            
+            results.innerHTML = `<span class="vulnerable">Server-Side Request:</span><br>
+                                Fetching: ${url}<br><br>`;
+            
+            if (url.includes('localhost') || url.includes('127.0.0.1') || url.includes('file://') || url.includes('10.') || url.includes('192.168.')) {
+                results.innerHTML += `<span style="color: #ff6666;">🚨 SSRF Attack Successful!</span><br>
+                                     Internal server response:<br>
+                                     HTTP/1.1 200 OK<br>
+                                     Server: Apache/2.4.41<br>
+                                     <br>
+                                     Admin Panel - Restricted Access<br>
+                                     Database Status: Online<br>
+                                     Internal API Key: sk-1234567890abcdef<br>
+                                     AWS Metadata: {"role": "admin", "instance-id": "i-1234567890"}`;
+            } else {
+                results.innerHTML += `External URL fetched successfully:<br>Response: 200 OK`;
+            }
+        }
+        
+        // NoSQL Injection Functions
+        function queryNoSQL() {
+            const query = document.getElementById('nosql-query').value;
+            const results = document.getElementById('nosql-results');
+            
+            results.innerHTML = `<span class="vulnerable">MongoDB Query:</span><br>
+                                db.users.find(${query})<br><br>`;
+            
+            if (query.includes('$ne') || query.includes('$regex') || query.includes('$gt') || query.includes('$where')) {
+                results.innerHTML += `<span style="color: #ff6666;">🚨 NoSQL Injection Successful!</span><br>
+                                     Retrieved documents:<br>
+                                     {"_id": 1, "username": "admin", "password": "admin123", "role": "admin"}<br>
+                                     {"_id": 2, "username": "user1", "password": "pass123", "role": "user"}<br>
+                                     {"_id": 3, "username": "guest", "password": "guest", "role": "guest"}<br>
+                                     {"_id": 4, "username": "service", "password": "srv_2024!", "role": "service"}`;
+            } else {
+                results.innerHTML += `Query executed successfully. 1 document returned.`;
+            }
+        }
+        
+        // Deserialization Functions
+        function deserializeObject() {
+            const serialData = document.getElementById('serial-object').value;
+            const results = document.getElementById('deserial-results');
+            
+            results.innerHTML = `<span class="vulnerable">Deserializing Object:</span><br>
+                                ${serialData}<br><br>`;
+            
+            if (serialData.includes('admin') || serialData.includes('system') || serialData.includes('exec')) {
+                results.innerHTML += `<span style="color: #ff6666;">🚨 Insecure Deserialization Exploited!</span><br>
+                                     Object deserialized with escalated privileges:<br>
+                                     User: admin<br>
+                                     Role: administrator<br>
+                                     Permissions: [read, write, execute, delete]<br>
+                                     System command executed: whoami → root`;
+            } else {
+                results.innerHTML += `Object deserialized successfully.`;
+            }
+        }
+        
+        // HTTP Request Smuggling Functions
+        function testSmuggling() {
+            const headers = document.getElementById('smuggling-headers').value;
+            const results = document.getElementById('smuggling-results');
+            
+            results.innerHTML = `<span class="vulnerable">HTTP Request Analysis:</span><br>
+                                ${headers.replace(/\n/g, '<br>')}<br><br>`;
+            
+            if (headers.includes('Transfer-Encoding') && headers.includes('Content-Length')) {
+                results.innerHTML += `<span style="color: #ff6666;">🚨 HTTP Request Smuggling Detected!</span><br>
+                                     CL.TE vulnerability exploited:<br>
+                                     Frontend processed Content-Length header<br>
+                                     Backend processed Transfer-Encoding header<br>
+                                     Smuggled request reached admin endpoint:<br>
+                                     GET /admin HTTP/1.1 → 200 OK<br>
+                                     Admin interface accessed via smuggled request!`;
+            } else {
+                results.innerHTML += `Request processed normally by both frontend and backend.`;
+            }
+        }
+        
+        // Business Logic Functions
+        function makePurchase() {
+            const qty = parseInt(document.getElementById('purchase-qty').value);
+            const results = document.getElementById('logic-results');
+            const itemPrice = 10;
+            const totalCost = qty * itemPrice;
+            
+            if (qty < 0) {
+                userBalance += Math.abs(totalCost);
+                results.innerHTML = `<span style="color: #ff6666;">🚨 Business Logic Flaw!</span><br>
+                                   Negative quantity allowed: ${qty}<br>
+                                   Money added to account: ${Math.abs(totalCost)}<br>
+                                   Current Balance: ${userBalance}`;
+            } else {
+                userBalance -= totalCost;
+                results.innerHTML = `Purchase successful!<br>
+                                   Items: ${qty}<br>
+                                   Total Cost: ${totalCost}<br>
+                                   Current Balance: ${userBalance}`;
+            }
+        }
+        
+        function applyCoupon() {
+            const coupon = document.getElementById('coupon-code').value;
+            const results = document.getElementById('logic-results');
+            
+            if (coupon === 'SAVE20') {
+                userBalance += 20;
+                results.innerHTML = `<span style="color: #ff6666;">🚨 Business Logic Flaw!</span><br>
+                                   Coupon "${coupon}" applied multiple times!<br>
+                                   Discount: $20<br>
+                                   Current Balance: ${userBalance}<br>
+                                   ⚠️ No check for previous usage!`;
+            } else {
+                results.innerHTML = `Invalid coupon code: ${coupon}`;
+            }
+        }
+        
+        // Race Condition Functions
+        function simulateRaceCondition() {
+            const withdrawAmount = parseInt(document.getElementById('withdraw-amount').value);
+            const results = document.getElementById('race-results');
+            
+            // Simulate multiple rapid requests
+            let successfulWithdrawals = 0;
+            for (let i = 0; i < 10; i++) {
+                if (accountBalance >= withdrawAmount) {
+                    accountBalance -= withdrawAmount;
+                    successfulWithdrawals++;
+                }
+            }
+            
+            results.innerHTML = `<span style="color: #ff6666;">🚨 Race Condition Exploited!</span><br>
+                               Simultaneous withdrawal requests: 10<br>
+                               Successful withdrawals: ${successfulWithdrawals}<br>
+                               Amount per withdrawal: ${withdrawAmount}<br>
+                               Total withdrawn: ${successfulWithdrawals * withdrawAmount}<br>
+                               Remaining Balance: ${accountBalance}<br>
+                               ⚠️ Insufficient balance checks bypassed!`;
+        }
+        
+        // Information Disclosure Functions
+        function viewSource() {
+            const results = document.getElementById('disclosure-results');
+            results.innerHTML = `<span style="color: #ff6666;">🚨 Source Code Disclosed!</span><br>
+                               <pre style="color: #00ff00; font-size: 12px;">
+// Database connection string
+$db_host = "localhost";
+$db_user = "root";
+$db_pass = "SuperSecret123!";
+$api_key = "sk-1234567890abcdef";
+
+// Admin backdoor
+if ($_GET['debug'] == 'admin2024') {
+    echo "Debug mode activated";
+}</pre>`;
+        }
+        
+        function accessLogs() {
+            const results = document.getElementById('disclosure-results');
+            results.innerHTML = `<span style="color: #ff6666;">🚨 Error Logs Exposed!</span><br>
+                               <pre style="color: #ff6666; font-size: 12px;">
+[2024-12-01 10:30:15] ERROR: Database connection failed
+[2024-12-01 10:30:16] DEBUG: SQL Query: SELECT * FROM users WHERE id = 1
+[2024-12-01 10:30:17] ERROR: File not found: /var/www/html/admin/secret.php
+[2024-12-01 10:30:18] INFO: User 'admin' logged in from 192.168.1.100
+[2024-12-01 10:30:19] ERROR: Permission denied for /etc/shadow
+</pre>`;
+        }
+        
+        function viewComments() {
+            const results = document.getElementById('disclosure-results');
+            results.innerHTML = `<span style="color: #ff6666;">🚨 HTML Comments Found!</span><br>
+                               <pre style="color: #888; font-size: 12px;">
+&lt;!-- TODO: Remove debug endpoint before production --&gt;
+&lt;!-- Admin panel: /admin/dashboard.php --&gt;
+&lt;!-- Default password: admin123 --&gt;
+&lt;!-- Database backup: /backup/db_2024.sql --&gt;
+&lt;!-- API documentation: /docs/api_internal.html --&gt;
+</pre>`;
+        }
+        
+        function viewMetadata() {
+            const results = document.getElementById('disclosure-results');
+            results.innerHTML = `<span style="color: #ff6666;">🚨 File Metadata Exposed!</span><br>
+                               <pre style="color: #00ff00; font-size: 12px;">
+filename: sensitive_document.pdf
+author: John Smith (IT Admin)
+created: 2024-01-15 14:30:00
+last_modified: 2024-11-28 09:45:12
+internal_path: /home/admin/documents/
+camera_model: Canon EOS R5 (EXIF data)
+gps_coordinates: 40.7128, -74.0060
+software_used: Adobe Acrobat Pro DC
+</pre>`;
+        }
+    </script>
+</body>
+</html>
